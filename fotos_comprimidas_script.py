@@ -4,8 +4,7 @@ from PIL import Image, UnidentifiedImageError
 import piexif
 import win32_setctime
 
-# 1. Configuración de la bitácora (Modo Silencioso)
-# Cambiamos a nivel WARNING: solo registrará advertencias y errores.
+# Configuración de la bitácora (Modo Silencioso)
 logging.basicConfig(
     filename='reporte_compresion.log',
     level=logging.WARNING, 
@@ -29,7 +28,6 @@ def optimizar_imagen(ruta_archivo, peso_minimo_kb=300, calidad=70):
                     exif_dict = piexif.load(img.info["exif"])
                     exif_bytes = piexif.dump(exif_dict)
                 except Exception as e_exif:
-                    # Esto sí se registrará porque es un WARNING
                     logging.warning(f"EXIF corrupto ignorado en {ruta_archivo}: {e_exif}")
             
             img.save(ruta_archivo, format="JPEG", quality=calidad, exif=exif_bytes)
@@ -38,9 +36,6 @@ def optimizar_imagen(ruta_archivo, peso_minimo_kb=300, calidad=70):
         win32_setctime.setctime(ruta_archivo, tiempo_creacion)
         
         peso_nuevo_kb = os.path.getsize(ruta_archivo) / 1024
-        
-        # Esta línea se queda en el código, pero el sistema la ignorará 
-        # gracias a que configuramos el log en nivel WARNING
         logging.info(f"Éxito: {ruta_archivo} (Reducido de {peso_actual_kb:.2f} KB a {peso_nuevo_kb:.2f} KB)")
 
     except PermissionError:
@@ -53,8 +48,7 @@ def optimizar_imagen(ruta_archivo, peso_minimo_kb=300, calidad=70):
         logging.error(f"Falla crítica en {ruta_archivo}: {e}")
 
 def procesar_directorio_masivo(ruta_raiz):
-    print(f"Iniciando escaneo en: {ruta_raiz}")
-    # Estos prints se verán en consola si lo corres manual, pero no saturarán el .txt
+    print(f"\n---> Iniciando escaneo en la carpeta principal: {ruta_raiz}")
     
     contador = 0
     for carpeta_actual, _, archivos in os.walk(ruta_raiz):
@@ -65,10 +59,6 @@ def procesar_directorio_masivo(ruta_raiz):
                 
                 contador += 1
                 if contador % 1000 == 0:
-                    print(f"{contador} archivos analizados...")
+                    print(f"[{contador}] archivos analizados en esta carpeta...")
                     
-    print("Proceso finalizado.")
-
-if __name__ == "__main__":
-    carpeta_prueba = r"C:\Entorno_Pruebas_Calidad\178112 TKE" 
-    procesar_directorio_masivo(carpeta_prueba)
+    print(f"---> Proceso finalizado para: {ruta_raiz}")
